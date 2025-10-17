@@ -1,6 +1,6 @@
 'use client'
 
-import { DollarSign, ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import { DollarSign, ArrowUpRight, ArrowDownRight, Wallet } from 'lucide-react'
 
 interface Payment {
   id: string
@@ -39,12 +39,28 @@ const mockPayments: Payment[] = [
 ]
 
 export function PaymentList() {
+  // Empty state
+  if (mockPayments.length === 0) {
+    return (
+      <div className="bg-surface rounded-lg p-12 border border-[var(--color-border)] text-center">
+        <div className="w-16 h-16 rounded-full bg-accent bg-opacity-10 flex items-center justify-center mx-auto mb-4">
+          <Wallet className="w-8 h-8 text-[var(--color-muted)]" />
+        </div>
+        <h3 className="text-lg font-semibold mb-2">No Payments Yet</h3>
+        <p className="text-sm text-[var(--color-muted)] max-w-sm mx-auto">
+          Your payment history will appear here once you send or receive payments on-chain.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-3">
       {mockPayments.map((payment) => (
-        <div
+        <button
           key={payment.id}
-          className="bg-surface rounded-lg p-4 border border-[var(--color-border)] hover:border-accent transition-all duration-200 cursor-pointer"
+          className="w-full bg-surface rounded-lg p-4 border border-[var(--color-border)] hover:border-accent hover:shadow-card focus:outline-none focus:ring-2 focus:ring-accent focus:ring-opacity-50 transition-all duration-200 cursor-pointer text-left"
+          aria-label={`Payment ${payment.type} ${payment.amount} ${payment.type === 'received' ? 'from' : 'to'} ${payment.counterparty} on ${payment.date}`}
         >
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
@@ -76,7 +92,7 @@ export function PaymentList() {
           <button className="text-accent text-sm font-medium hover:underline">
             View on Basescan
           </button>
-        </div>
+        </button>
       ))}
     </div>
   )
