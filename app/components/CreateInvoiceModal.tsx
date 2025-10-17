@@ -15,12 +15,54 @@ export function CreateInvoiceModal({ onClose }: CreateInvoiceModalProps) {
     dueDate: '',
     description: '',
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {}
+    
+    if (!formData.recipient.trim()) {
+      newErrors.recipient = 'Recipient is required'
+    }
+    
+    if (!formData.amount || parseFloat(formData.amount) <= 0) {
+      newErrors.amount = 'Amount must be greater than 0'
+    }
+    
+    if (!formData.dueDate) {
+      newErrors.dueDate = 'Due date is required'
+    } else {
+      const selectedDate = new Date(formData.dueDate)
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      if (selectedDate < today) {
+        newErrors.dueDate = 'Due date cannot be in the past'
+      }
+    }
+    
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle invoice creation
-    console.log('Creating invoice:', formData)
-    onClose()
+    
+    if (!validateForm()) {
+      return
+    }
+    
+    setIsSubmitting(true)
+    
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      console.log('Creating invoice:', formData)
+      onClose()
+    } catch (error) {
+      console.error('Failed to create invoice:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -38,42 +80,71 @@ export function CreateInvoiceModal({ onClose }: CreateInvoiceModalProps) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
-              Recipient
+            <label className="block text-sm font-medium mb-2" htmlFor="recipient">
+              Recipient <span className="text-danger">*</span>
             </label>
             <input
+              id="recipient"
               type="text"
               value={formData.recipient}
-              onChange={(e) => setFormData({ ...formData, recipient: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, recipient: e.target.value })
+                if (errors.recipient) setErrors({ ...errors, recipient: '' })
+              }}
               placeholder="Enter Farcaster username or address"
-              className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-accent transition-colors duration-200"
+              className={`w-full px-4 py-3 bg-bg border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-opacity-50 transition-all duration-200 ${
+                errors.recipient ? 'border-danger' : 'border-[var(--color-border)]'
+              }`}
               required
+              aria-invalid={!!errors.recipient}
+              aria-describedby={errors.recipient ? 'recipient-error' : undefined}
             />
+            {errors.recipient && (
+              <p id="recipient-error" className="text-danger text-sm mt-1">
+                {errors.recipient}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Amount
+              <label className="block text-sm font-medium mb-2" htmlFor="amount">
+                Amount <span className="text-danger">*</span>
               </label>
               <input
+                id="amount"
                 type="number"
+                step="0.01"
+                min="0"
                 value={formData.amount}
-                onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                onChange={(e) => {
+                  setFormData({ ...formData, amount: e.target.value })
+                  if (errors.amount) setErrors({ ...errors, amount: '' })
+                }}
                 placeholder="0.00"
-                className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-accent transition-colors duration-200"
+                className={`w-full px-4 py-3 bg-bg border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-opacity-50 transition-all duration-200 ${
+                  errors.amount ? 'border-danger' : 'border-[var(--color-border)]'
+                }`}
                 required
+                aria-invalid={!!errors.amount}
+                aria-describedby={errors.amount ? 'amount-error' : undefined}
               />
+              {errors.amount && (
+                <p id="amount-error" className="text-danger text-sm mt-1">
+                  {errors.amount}
+                </p>
+              )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className="block text-sm font-medium mb-2" htmlFor="currency">
                 Currency
               </label>
               <select
+                id="currency"
                 value={formData.currency}
                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-accent transition-colors duration-200"
+                className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-opacity-50 transition-all duration-200 cursor-pointer"
               >
                 <option value="USDC">USDC</option>
                 <option value="ETH">ETH</option>
@@ -83,28 +154,42 @@ export function CreateInvoiceModal({ onClose }: CreateInvoiceModalProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
-              Due Date
+            <label className="block text-sm font-medium mb-2" htmlFor="dueDate">
+              Due Date <span className="text-danger">*</span>
             </label>
             <input
+              id="dueDate"
               type="date"
               value={formData.dueDate}
-              onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-              className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-accent transition-colors duration-200"
+              onChange={(e) => {
+                setFormData({ ...formData, dueDate: e.target.value })
+                if (errors.dueDate) setErrors({ ...errors, dueDate: '' })
+              }}
+              className={`w-full px-4 py-3 bg-bg border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-opacity-50 transition-all duration-200 ${
+                errors.dueDate ? 'border-danger' : 'border-[var(--color-border)]'
+              }`}
               required
+              aria-invalid={!!errors.dueDate}
+              aria-describedby={errors.dueDate ? 'dueDate-error' : undefined}
             />
+            {errors.dueDate && (
+              <p id="dueDate-error" className="text-danger text-sm mt-1">
+                {errors.dueDate}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2" htmlFor="description">
               Description
             </label>
             <textarea
+              id="description"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Invoice details..."
               rows={3}
-              className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:border-accent transition-colors duration-200 resize-none"
+              className="w-full px-4 py-3 bg-bg border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-opacity-50 transition-all duration-200 resize-none"
             />
           </div>
 
@@ -124,15 +209,24 @@ export function CreateInvoiceModal({ onClose }: CreateInvoiceModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-3 bg-bg text-fg rounded-lg hover:bg-opacity-80 transition-all duration-200 font-medium"
+              disabled={isSubmitting}
+              className="flex-1 px-4 py-3 bg-bg text-fg rounded-lg hover:bg-opacity-80 transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-3 bg-accent text-white rounded-lg hover:bg-opacity-90 transition-all duration-200 font-medium"
+              disabled={isSubmitting}
+              className="flex-1 px-4 py-3 bg-accent text-white rounded-lg hover:bg-opacity-90 hover:shadow-lg active:scale-95 transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              Create Invoice
+              {isSubmitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                'Create Invoice'
+              )}
             </button>
           </div>
         </form>
