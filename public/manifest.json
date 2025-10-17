@@ -1,0 +1,14 @@
+{
+  "name": "RxInvoice",
+  "description": "RxInvoice is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://a8e0ad4f-8c6c-469a-8947-4be680081cce.vercel.app",
+  "properties": {
+    "app": {
+      "name": "RxInvoice",
+      "description": "RxInvoice is a Base Mini App built with Zara.",
+      "url": "https://a8e0ad4f-8c6c-469a-8947-4be680081cce.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}

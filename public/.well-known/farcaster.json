@@ -7,11 +7,11 @@
   "frame": {
     "version": "1",
     "name": "RxInvoice",
-    "homeUrl": "https://rxinvoice.app",
+    "homeUrl": "https://app-80081cce-epfy.vercel.app",
     "iconUrl": "https://rxinvoice.app/icon.png",
     "splashImageUrl": "https://rxinvoice.app/splash.png",
     "splashBackgroundColor": "#0f1419",
-    "webhookUrl": "https://rxinvoice.app/api/farcaster/webhook",
+    "webhookUrl": "https://app-80081cce-epfy.vercel.app/api/webhook",
     "subtitle": "On-chain invoice management",
     "description": "Secure, transparent invoice and payment management for pharmacies on Base. Track invoices, automate payments, and build reputation.",
     "screenshotUrls": [
@@ -20,7 +20,13 @@
       "https://rxinvoice.app/screenshots/3.png"
     ],
     "primaryCategory": "finance",
-    "tags": ["invoice", "payments", "pharmacy", "base", "defi"],
+    "tags": [
+      "invoice",
+      "payments",
+      "pharmacy",
+      "base",
+      "defi"
+    ],
     "heroImageUrl": "https://rxinvoice.app/hero.png",
     "tagline": "Invoice management on Base",
     "ogTitle": "RxInvoice - On-chain Invoice Management",
